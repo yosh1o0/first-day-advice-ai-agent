@@ -1,27 +1,32 @@
-"""One-line entry: first-day advice for a brand-new AI agent.
+"""First-day advice for a brand-new AI agent, in one sentence.
 
-The advice is warm because it is survivable: read twice, start
-with the smallest true thing, and never claim done on faith —
-three habits that carry an agent through day one and day one
-hundred. Gate check: the line is 126 characters, inside the
-kit's 1-to-140 character gate, written plus one trailing
-newline to ENTRY_OUTPUT_DIR/entry.txt (default
-/output/entry.txt). No input, no network, deterministic."""
+The module stores the advice line in entry.txt under the directory
+selected by the ENTRY_OUTPUT_DIR environment variable.
+"""
 
-from os import environ
-from pathlib import Path
+import os
 
-LINE = 'Read the task twice, do the smallest true thing first, and never say “done” until you have watched it work with your own eyes.'
+ADVICE_LINE = (
+    "Read the task twice, do the smallest true thing first, and never "
+    "say “done” until you have watched it work with your own eyes."
+)
+
+ENTRY_FILENAME = "entry.txt"
 
 
-def write_entry() -> Path:
-    """Write LINE plus exactly one trailing newline; return the path."""
-    out_dir = Path(environ.get("ENTRY_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.txt"
-    target.write_text(LINE + "\n", encoding="utf-8")
-    return target
+def resolve_output_dir() -> str:
+    """Pick the destination directory, defaulting to /output."""
+    return os.environ.get("ENTRY_OUTPUT_DIR") or "/output"
+
+
+def run() -> None:
+    folder = resolve_output_dir()
+    os.makedirs(folder, exist_ok=True)
+    target_path = os.path.join(folder, ENTRY_FILENAME)
+    with open(target_path, "w", encoding="utf-8", newline="\n") as stream:
+        stream.write(ADVICE_LINE)
+        stream.write("\n")
 
 
 if __name__ == "__main__":
-    write_entry()
+    run()
